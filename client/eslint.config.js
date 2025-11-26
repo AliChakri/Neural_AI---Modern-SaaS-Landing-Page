@@ -6,6 +6,16 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist']),
+  
+  // ✅ 1. Node environment ONLY for vite.config.js
+  {
+    files: ['vite.config.js', 'vite.config.ts'],
+    languageOptions: {
+      globals: globals.node,  // <-- tells ESLint to allow process, __dirname, etc.
+    },
+  },
+
+  // ✅ 2. React/browser rules for your app code
   {
     files: ['**/*.{js,jsx}'],
     extends: [

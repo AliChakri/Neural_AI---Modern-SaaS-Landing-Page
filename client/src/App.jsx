@@ -1,203 +1,98 @@
-import React, { useState, useEffect } from 'react';
-import LandingPage from "./LandingPage";
-import { Brain, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import LandingPage from './LandingPage';
+import { Logo } from './Components/NavBar';
+import './landing.css';
+
+const CURTAIN = [0.76, 0, 0.24, 1];
+
+const statusFor = (p) =>
+  p < 33 ? 'Initializing AI engine' : p < 66 ? 'Loading neural networks' : p < 100 ? 'Preparing your workspace' : 'Ready';
 
 function App() {
-  const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
-  const [fadeOut, setFadeOut] = useState(false);
+  const [ready, setReady] = useState(false); // mounts the page under the curtain
+  const [loading, setLoading] = useState(true); // curtain visible
 
   useEffect(() => {
-    // Simulate loading progress
-    const progressInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(progressInterval);
-          return 100;
-        }
-        return prev + Math.random() * 15;
-      });
-    }, 150);
-
-    // Complete loading after progress reaches 100
-    const timer = setTimeout(() => {
-      setFadeOut(true);
-      setTimeout(() => {
-        setLoading(false);
-      }, 800);
-    }, 2500);
-
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setProgress(100);
+      setReady(true);
+      setLoading(false);
+      return;
+    }
+    const start = performance.now();
+    const duration = 2000;
+    let raf;
+    let done;
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      setProgress(Math.round((1 - Math.pow(1 - t, 3)) * 100));
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setReady(true);
+        done = setTimeout(() => setLoading(false), 350);
+      }
+    };
+    raf = requestAnimationFrame(tick);
     return () => {
-      clearInterval(progressInterval);
-      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      clearTimeout(done);
     };
   }, []);
 
-  if (loading) {
-    return (
-      <div
-        className={`fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950 transition-opacity duration-800 ${
-          fadeOut ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        {/* Animated Background Blobs */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 -left-20 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl animate-blob"></div>
-          <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500/30 rounded-full blur-3xl animate-blob animation-delay-2000"></div>
-          <div className="absolute -bottom-20 left-1/3 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-blob animation-delay-4000"></div>
-        </div>
-
-        {/* Main Loading Content */}
-        <div className="relative z-10 flex flex-col items-center space-y-8 px-4">
-          {/* Logo Animation */}
-          <div className="relative">
-            {/* Outer Ring */}
-            <div className="absolute inset-0 w-32 h-32 border-4 border-purple-500/30 rounded-full animate-ping"></div>
-            
-            {/* Middle Ring */}
-            <div className="absolute inset-2 w-28 h-28 border-4 border-pink-500/40 rounded-full animate-spin-slow"></div>
-            
-            {/* Inner Circle with Icon */}
-            <div className="relative w-32 h-32 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center shadow-2xl shadow-purple-500/50 animate-pulse-slow">
-              <Brain className="w-16 h-16 text-white animate-float" />
-              
-              {/* Sparkles */}
-              <Sparkles className="absolute top-2 right-2 w-6 h-6 text-yellow-300 animate-ping" />
-              <Sparkles className="absolute bottom-2 left-2 w-4 h-4 text-cyan-300 animate-ping animation-delay-1000" />
-            </div>
-          </div>
-
-          {/* Brand Name */}
-          <div className="text-center space-y-2">
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent animate-gradient bg-[length:200%_auto]">
-              NeuralAI
-            </h1>
-            <p className="text-slate-400 text-lg animate-pulse">Powering the future with AI</p>
-          </div>
-
-          {/* Progress Bar */}
-          <div className="w-full max-w-md space-y-3">
-            <div className="relative h-2 bg-slate-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-slate-700/50">
-              <div
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 rounded-full transition-all duration-300 ease-out animate-gradient bg-[length:200%_auto]"
-                style={{ width: `${Math.min(progress, 100)}%` }}
-              >
-                {/* Shimmer Effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer"></div>
-              </div>
-            </div>
-            
-            {/* Percentage */}
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500">Loading experience...</span>
-              <span className="text-purple-400 font-semibold tabular-nums">
-                {Math.min(Math.round(progress), 100)}%
-              </span>
-            </div>
-          </div>
-
-          {/* Loading Messages */}
-          <div className="text-center space-y-1 min-h-[3rem]">
-            {progress < 33 && (
-              <p className="text-slate-400 animate-fade-in">Initializing AI engine...</p>
-            )}
-            {progress >= 33 && progress < 66 && (
-              <p className="text-slate-400 animate-fade-in">Loading neural networks...</p>
-            )}
-            {progress >= 66 && progress < 100 && (
-              <p className="text-slate-400 animate-fade-in">Preparing your experience...</p>
-            )}
-            {progress >= 100 && (
-              <p className="text-green-400 animate-fade-in font-semibold">Ready to launch! 🚀</p>
-            )}
-          </div>
-        </div>
-
-        {/* CSS Animations */}
-        <style jsx>{`
-          @keyframes blob {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(30px, -50px) scale(1.1); }
-            66% { transform: translate(-20px, 20px) scale(0.9); }
-          }
-          
-          @keyframes spin-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-          }
-          
-          @keyframes pulse-slow {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.05); opacity: 0.8; }
-          }
-          
-          @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-          }
-          
-          @keyframes gradient {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-          }
-          
-          @keyframes shimmer {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
-          }
-          
-          @keyframes fade-in {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-          
-          .animate-blob {
-            animation: blob 7s infinite;
-          }
-          
-          .animation-delay-2000 {
-            animation-delay: 2s;
-          }
-          
-          .animation-delay-4000 {
-            animation-delay: 4s;
-          }
-          
-          .animation-delay-1000 {
-            animation-delay: 1s;
-          }
-          
-          .animate-spin-slow {
-            animation: spin-slow 3s linear infinite;
-          }
-          
-          .animate-pulse-slow {
-            animation: pulse-slow 2s ease-in-out infinite;
-          }
-          
-          .animate-float {
-            animation: float 3s ease-in-out infinite;
-          }
-          
-          .animate-gradient {
-            animation: gradient 3s ease infinite;
-          }
-          
-          .animate-shimmer {
-            animation: shimmer 2s infinite;
-          }
-          
-          .animate-fade-in {
-            animation: fade-in 0.5s ease-out;
-          }
-        `}</style>
-      </div>
-    );
-  }
+  useEffect(() => {
+    document.body.style.overflow = loading ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [loading]);
 
   return (
-    <div className='w-full min-h-screen'>
-      <LandingPage />
+    <div className="w-full min-h-screen">
+      {ready && <LandingPage />}
+
+      <AnimatePresence>
+        {loading && (
+          <motion.div
+            key="loader"
+            exit={{ y: '-100%' }}
+            transition={{ duration: 0.95, ease: CURTAIN }}
+            className="f-display fixed inset-0 z-[200] flex flex-col justify-between overflow-hidden p-6 sm:p-10"
+            style={{ background: '#070a14', color: '#edf0fa' }}
+            role="status"
+            aria-label="Loading"
+          >
+            <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <Logo size={36} />
+                <span className="text-2xl font-semibold">NeuralAI</span>
+              </div>
+              <span className="text-sm font-medium" style={{ color: '#8c95b2', fontFamily: 'Manrope, sans-serif' }}>
+                {statusFor(progress)}
+              </span>
+            </motion.div>
+
+            <motion.div exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.4 }}>
+              <div
+                className="font-semibold leading-[0.8] tabular-nums"
+                style={{ fontSize: 'clamp(7rem, 26vw, 26rem)' }}
+              >
+                {String(progress).padStart(2, '0')}
+                <span style={{ color: '#8794ff' }}>%</span>
+              </div>
+            </motion.div>
+
+            <div className="absolute inset-x-0 bottom-0 h-1" style={{ background: 'rgba(150,165,255,.14)' }}>
+              <div
+                className="h-full origin-left"
+                style={{ background: '#8794ff', transform: `scaleX(${progress / 100})` }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

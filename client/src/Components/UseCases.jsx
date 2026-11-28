@@ -1,263 +1,147 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Briefcase, GraduationCap, Heart, TrendingUp, Users, ArrowRight, Star, BarChart, Target } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Briefcase, GraduationCap, Heart, ShoppingCart, TrendingUp, Users } from 'lucide-react';
+import SectionHead from './SectionHead';
+import Magnetic from './Magnetic';
+
+const EASE = [0.2, 0.8, 0.2, 1];
+
+const CASES = [
+  {
+    icon: ShoppingCart, title: 'E-commerce', company: 'Amazon', stats: '45% increase in sales',
+    description: 'Personalize shopping experiences and optimize inventory management with AI-driven insights.',
+    details: ['Smart product recommendations', 'Dynamic pricing optimization', 'Inventory forecasting', 'Customer behavior analysis'],
+  },
+  {
+    icon: Briefcase, title: 'Enterprise', company: 'Microsoft', stats: '60% cost reduction',
+    description: 'Streamline operations, automate workflows, and make data-driven decisions at scale.',
+    details: ['Process automation', 'Workflow optimization', 'Predictive analytics', 'Resource allocation'],
+  },
+  {
+    icon: GraduationCap, title: 'Education', company: 'Coursera', stats: '3x engagement boost',
+    description: 'Create adaptive learning experiences and track student progress with intelligent analytics.',
+    details: ['Personalized learning paths', 'Progress tracking', 'Performance analytics', 'Content recommendations'],
+  },
+  {
+    icon: Heart, title: 'Healthcare', company: 'Mayo Clinic', stats: '50% faster diagnoses',
+    description: 'Improve patient care with predictive analytics and automated administrative tasks.',
+    details: ['Diagnostic assistance', 'Patient monitoring', 'Treatment optimization', 'Administrative automation'],
+  },
+  {
+    icon: TrendingUp, title: 'Marketing', company: 'HubSpot', stats: '200% ROI improvement',
+    description: 'Optimize campaigns, predict trends, and maximize ROI with AI-powered marketing tools.',
+    details: ['Campaign optimization', 'Audience targeting', 'Trend prediction', 'Performance tracking'],
+  },
+  {
+    icon: Users, title: 'SaaS products', company: 'Salesforce', stats: '35% less churn',
+    description: 'Enhance user experience with intelligent features and reduce churn with predictive models.',
+    details: ['User behavior analysis', 'Churn prediction', 'Feature optimization', 'Engagement tracking'],
+  },
+];
 
 const UseCases = ({ isDark }) => {
-  const [selectedCase, setSelectedCase] = useState(null);
-
-  const useCases = [
-    {
-      icon: ShoppingCart,
-      title: 'E-Commerce',
-      description: 'Personalize shopping experiences and optimize inventory management with AI-driven insights.',
-      gradient: 'from-orange-500 to-red-500',
-      stats: '45% increase in sales',
-      details: [
-        'Smart product recommendations',
-        'Dynamic pricing optimization',
-        'Inventory forecasting',
-        'Customer behavior analysis'
-      ],
-      company: 'Amazon',
-      bgIcon: '🛒',
-    },
-    {
-      icon: Briefcase,
-      title: 'Enterprise',
-      description: 'Streamline operations, automate workflows, and make data-driven decisions at scale.',
-      gradient: 'from-blue-500 to-cyan-500',
-      stats: '60% cost reduction',
-      details: [
-        'Process automation',
-        'Workflow optimization',
-        'Predictive analytics',
-        'Resource allocation'
-      ],
-      company: 'Microsoft',
-      bgIcon: '💼',
-    },
-    {
-      icon: GraduationCap,
-      title: 'Education',
-      description: 'Create adaptive learning experiences and track student progress with intelligent analytics.',
-      gradient: 'from-green-500 to-emerald-500',
-      stats: '3x engagement boost',
-      details: [
-        'Personalized learning paths',
-        'Progress tracking',
-        'Performance analytics',
-        'Content recommendations'
-      ],
-      company: 'Coursera',
-      bgIcon: '🎓',
-    },
-    {
-      icon: Heart,
-      title: 'Healthcare',
-      description: 'Improve patient care with predictive analytics and automated administrative tasks.',
-      gradient: 'from-pink-500 to-rose-500',
-      stats: '50% faster diagnoses',
-      details: [
-        'Diagnostic assistance',
-        'Patient monitoring',
-        'Treatment optimization',
-        'Administrative automation'
-      ],
-      company: 'Mayo Clinic',
-      bgIcon: '🏥',
-    },
-    {
-      icon: TrendingUp,
-      title: 'Marketing',
-      description: 'Optimize campaigns, predict trends, and maximize ROI with AI-powered marketing tools.',
-      gradient: 'from-purple-500 to-pink-500',
-      stats: '200% ROI improvement',
-      details: [
-        'Campaign optimization',
-        'Audience targeting',
-        'Trend prediction',
-        'Performance tracking'
-      ],
-      company: 'HubSpot',
-      bgIcon: '📈',
-    },
-    {
-      icon: Users,
-      title: 'SaaS Products',
-      description: 'Enhance user experience with intelligent features and reduce churn with predictive models.',
-      gradient: 'from-indigo-500 to-purple-500',
-      stats: '35% less churn',
-      details: [
-        'User behavior analysis',
-        'Churn prediction',
-        'Feature optimization',
-        'Engagement tracking'
-      ],
-      company: 'Salesforce',
-      bgIcon: '💻',
-    },
-  ];
+  const [sel, setSel] = useState(0);
+  const c = CASES[sel];
+  const [num, ...rest] = c.stats.split(' ');
 
   return (
-    <section id='use-cases' className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-20">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, ${isDark ? 'rgba(139, 92, 246, 0.15)' : 'rgba(139, 92, 246, 0.1)'} 1px, transparent 0)`,
-          backgroundSize: '40px 40px',
-        }}></div>
-      </div>
+    <section id="use-cases" className="relative px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
+      <div className="mx-auto max-w-[1280px]">
+        <SectionHead
+          title="Built for every industry."
+          desc="Powerful AI solutions tailored to the way your industry actually works."
+        />
 
-      {/* Floating Orbs */}
-      <div className="absolute top-20 right-20 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-20 left-20 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl"></div>
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header */}
-        <div className="text-center mb-16 space-y-4">
-          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 backdrop-blur-sm">
-            <Target className="w-4 h-4 text-purple-400" />
-            <span className="text-sm font-semibold text-purple-400">Industry Solutions</span>
+        <div className="mt-16 grid gap-8 lg:grid-cols-12 lg:gap-16">
+          {/* Industry list: pills on mobile, large rows on desktop */}
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:col-span-5 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0" role="tablist" aria-label="Industries">
+            {CASES.map((k, i) => {
+              const on = i === sel;
+              return (
+                <button
+                  key={k.title}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setSel(i)}
+                  onMouseEnter={() => window.matchMedia('(hover: hover)').matches && setSel(i)}
+                  className={`relative flex shrink-0 items-center justify-between rounded-full border px-5 py-2.5 text-left transition-colors lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:px-6 lg:py-6 ${
+                    on
+                      ? 'border-transparent bg-[color:var(--accent)] text-[color:var(--accent-ink)] lg:text-[color:var(--text)]'
+                      : 'border-[color:var(--line)] text-[color:var(--muted)] lg:border-[color:var(--line)] hover:text-[color:var(--text)]'
+                  } ${i === CASES.length - 1 ? 'lg:border-b' : ''}`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="uc-bar"
+                      className="absolute inset-y-0 left-0 hidden w-[3px] bg-[color:var(--accent)] lg:block"
+                      transition={{ type: 'spring', stiffness: 400, damping: 36 }}
+                    />
+                  )}
+                  <span className="f-display whitespace-nowrap text-base font-semibold lg:text-3xl">{k.title}</span>
+                  <ArrowRight className={`hidden h-5 w-5 transition-all lg:block ${on ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'}`} />
+                </button>
+              );
+            })}
           </div>
 
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold">
-            <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent animate-gradient bg-[length:200%_auto]">
-              Built for Every Industry
-            </span>
-          </h2>
-          <p className={`text-xl ${isDark ? 'text-slate-400' : 'text-slate-600'} max-w-2xl mx-auto`}>
-            Powerful AI solutions tailored to your specific industry needs
-          </p>
-        </div>
-
-        {/* Use Cases Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {useCases.map((useCase, index) => (
-            <div
-              key={index}
-              className="group relative"
-              onMouseEnter={() => setSelectedCase(index)}
-              onMouseLeave={() => setSelectedCase(null)}
-            >
-              {/* Card */}
-              <div className={`relative h-full ${isDark ? 'bg-slate-900/50' : 'bg-white'} border ${
-                selectedCase === index 
-                  ? `border-2 ${isDark ? 'border-purple-500' : 'border-purple-400'} shadow-2xl ${isDark ? 'shadow-purple-500/30' : 'shadow-purple-300'}` 
-                  : isDark ? 'border-slate-800' : 'border-purple-100'
-              } rounded-3xl p-8 backdrop-blur-sm transition-all duration-500 hover:scale-105 overflow-hidden`}>
-                
-                {/* Animated Background Gradient */}
-                <div className={`absolute inset-0 bg-gradient-to-br ${useCase.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
-                
-                {/* Glow Effect */}
-                {selectedCase === index && (
-                  <div className={`absolute -inset-1 bg-gradient-to-r ${useCase.gradient} rounded-3xl blur-2xl opacity-30 animate-pulse`}></div>
-                )}
-
-                {/* Large Background Icon */}
-                <div className="absolute top-4 right-4 text-8xl opacity-5 group-hover:scale-110 transition-transform duration-500">
-                  {useCase.bgIcon}
-                </div>
-
-                <div className="relative z-10 space-y-6">
-                  {/* Icon & Badge */}
-                  <div className="flex items-start justify-between">
-                    <div className="relative">
-                      <div className={`absolute inset-0 bg-gradient-to-r ${useCase.gradient} rounded-2xl blur-lg opacity-0 group-hover:opacity-50 transition-opacity`}></div>
-                      <div className={`relative w-16 h-16 rounded-2xl bg-gradient-to-br ${useCase.gradient} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-500`}>
-                        <useCase.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-
-                    {/* Company Badge */}
-                    <div className={`px-3 py-1 rounded-full ${isDark ? 'bg-slate-800/50' : 'bg-purple-50'} border ${isDark ? 'border-slate-700' : 'border-purple-200'} text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-600'} group-hover:scale-105 transition-transform`}>
-                      {useCase.company}
-                    </div>
+          {/* Detail panel */}
+          <div className="lg:col-span-7">
+            <div className="spot min-h-[30rem] overflow-hidden rounded-3xl border border-[color:var(--line)] bg-[color:var(--surface)] p-7 sm:p-10">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={sel}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  className="flex h-full flex-col"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[color:var(--accent)] text-[color:var(--accent-ink)]">
+                      <c.icon className="h-7 w-7" />
+                    </span>
+                    <span className="rounded-full border border-[color:var(--line)] px-3 py-1 text-xs font-semibold text-[color:var(--muted)]">{c.company}</span>
                   </div>
 
-                  {/* Title & Description */}
-                  <div className="space-y-3">
-                    <h3 className="text-2xl font-bold group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-pink-400 group-hover:bg-clip-text transition-all">
-                      {useCase.title}
-                    </h3>
-                    <p className={`${isDark ? 'text-slate-400' : 'text-slate-600'} leading-relaxed`}>
-                      {useCase.description}
-                    </p>
+                  <div className="mt-10 flex items-baseline gap-3">
+                    <span className="f-display text-6xl font-semibold text-[color:var(--accent)] sm:text-7xl">{num}</span>
+                    <span className="text-lg text-[color:var(--muted)]">{rest.join(' ')}</span>
                   </div>
 
-                  {/* Details List - Shows on Hover */}
-                  {selectedCase === index && (
-                    <ul className="space-y-2 animate-fade-in">
-                      {useCase.details.map((detail, i) => (
-                        <li key={i} className="flex items-center space-x-2 text-sm">
-                          <div className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${useCase.gradient}`}></div>
-                          <span className={isDark ? 'text-slate-400' : 'text-slate-600'}>{detail}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <p className="mt-6 max-w-lg text-xl leading-relaxed">{c.description}</p>
 
-                  {/* Stats Badge */}
-                  <div className="pt-4">
-                    <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-gradient-to-r ${useCase.gradient} text-white text-sm font-bold shadow-lg group-hover:scale-110 transition-transform`}>
-                      <BarChart className="w-4 h-4" />
-                      <span>{useCase.stats}</span>
-                    </div>
-                  </div>
-
-                  {/* Learn More Link */}
-                  <div className="flex items-center space-x-2 text-purple-400 opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer pt-2">
-                    <span className="text-sm font-semibold">View case study</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-
-                {/* Corner Decoration */}
-                <div className={`absolute -bottom-8 -right-8 w-32 h-32 bg-gradient-to-br ${useCase.gradient} opacity-0 group-hover:opacity-20 blur-2xl transition-opacity duration-500`}></div>
-
-                {/* Top Corner Stars */}
-                <div className="absolute top-6 left-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="flex space-x-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                  <ul className="mt-8 grid gap-3 border-t border-[color:var(--line)] pt-8 sm:grid-cols-2">
+                    {c.details.map((d) => (
+                      <li key={d} className="flex items-center gap-3 text-sm">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--signal)]" />
+                        {d}
+                      </li>
                     ))}
-                  </div>
-                </div>
-              </div>
+                  </ul>
+
+                  <a href="#" className="group mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-[color:var(--accent)]">
+                    View case study
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </a>
+                </motion.div>
+              </AnimatePresence>
             </div>
-          ))}
+          </div>
         </div>
 
-        {/* Bottom CTA */}
-        <div className={`mt-16 ${isDark ? 'bg-gradient-to-br from-slate-900/50 to-slate-800/50 border-slate-800' : 'bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200'} border rounded-3xl p-12 text-center backdrop-blur-sm`}>
-          <h3 className="text-3xl font-bold mb-4">
-            Don't see your industry?
-          </h3>
-          <p className={`text-lg ${isDark ? 'text-slate-400' : 'text-slate-600'} mb-8 max-w-2xl mx-auto`}>
-            Our AI platform is flexible and can be customized for any industry. Let's discuss your unique needs.
-          </p>
-          <button className="group px-10 py-5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl font-semibold text-lg hover:shadow-2xl hover:shadow-purple-500/50 transition-all duration-300 hover:scale-105">
-            <span className="flex items-center space-x-2">
-              <span>Talk to Our Team</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </button>
+        <div className="mt-20 flex flex-col items-start justify-between gap-8 rounded-3xl border border-[color:var(--line)] bg-[color:var(--surface)] p-8 sm:p-12 md:flex-row md:items-center">
+          <div className="max-w-xl">
+            <h3 className="f-display text-3xl font-semibold sm:text-4xl">Don’t see your industry?</h3>
+            <p className="mt-3 text-lg text-[color:var(--muted)]">
+              The platform is flexible and can be customized for any industry. Tell us what you need.
+            </p>
+          </div>
+          <Magnetic className="group flex shrink-0 items-center gap-2 rounded-2xl bg-[color:var(--accent)] px-8 py-4 font-semibold text-[color:var(--accent-ink)]">
+            Talk to our team
+            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+          </Magnetic>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes gradient {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        
-        @keyframes fade-in {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .animate-gradient { animation: gradient 3s ease infinite; }
-        .animate-fade-in { animation: fade-in 0.5s ease-out; }
-      `}</style>
     </section>
   );
 };

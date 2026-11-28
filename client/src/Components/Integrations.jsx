@@ -1,67 +1,68 @@
-
 import React from 'react';
-import { Code, Smartphone, Globe, Database, Cloud, Cpu } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Cloud, Code, Cpu, Database, Globe, Smartphone } from 'lucide-react';
+import SectionHead from './SectionHead';
 
-const Integrations = ({ isDark }) => {
-  const integrations = [
-    { icon: Code, name: 'REST API', color: 'text-blue-400' },
-    { icon: Smartphone, name: 'Mobile SDKs', color: 'text-green-400' },
-    { icon: Globe, name: 'Webhooks', color: 'text-purple-400' },
-    { icon: Database, name: 'Databases', color: 'text-orange-400' },
-    { icon: Cloud, name: 'Cloud Storage', color: 'text-cyan-400' },
-    { icon: Cpu, name: 'IoT Devices', color: 'text-pink-400' },
-  ];
+const EASE = [0.2, 0.8, 0.2, 1];
 
-  const partners = [
-    'Stripe', 'Shopify', 'Salesforce', 'Slack', 'Google', 'Microsoft', 'AWS', 'Notion'
-  ];
+const INTEGRATIONS = [
+  { icon: Code, name: 'REST API', desc: 'Call from anywhere' },
+  { icon: Smartphone, name: 'Mobile SDKs', desc: 'iOS and Android' },
+  { icon: Globe, name: 'Webhooks', desc: 'React to events' },
+  { icon: Database, name: 'Databases', desc: 'Read and write' },
+  { icon: Cloud, name: 'Cloud storage', desc: 'Files and buckets' },
+  { icon: Cpu, name: 'IoT devices', desc: 'Stream sensor data' },
+];
 
-  return (
-    <section className={`py-20 px-4 sm:px-6 lg:px-8 ${isDark ? 'bg-slate-900/30' : 'bg-white/50'}`}>
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Integrations & Partners
-            </span>
-          </h2>
-          <p className={`text-xl ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-            Connect with your favorite tools
-          </p>
-        </div>
+const PARTNERS = ['Stripe', 'Shopify', 'Salesforce', 'Slack', 'Google', 'Microsoft', 'AWS', 'Notion'];
 
-        {/* Integration Types */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-16">
-          {integrations.map((integration, index) => (
-            <div
-              key={index}
-              className={`${isDark ? 'bg-slate-900/50 border-slate-800 hover:border-purple-500/50' : 'bg-white border-purple-100 hover:border-purple-300'} border rounded-2xl p-6 text-center transition-all duration-300 hover:scale-105 hover:shadow-xl backdrop-blur-sm group`}
-            >
-              <integration.icon className={`w-12 h-12 ${integration.color} mx-auto mb-3 group-hover:scale-110 transition-transform`} />
-              <p className="font-semibold text-sm">{integration.name}</p>
+const Row = ({ reverse = false, duration = 40 }) => (
+  <div className="marquee fade-x overflow-hidden">
+    <div className="marquee-track" style={{ animationDirection: reverse ? 'reverse' : 'normal', animationDuration: `${duration}s` }}>
+      {[...PARTNERS, ...PARTNERS, ...PARTNERS, ...PARTNERS].map((p, i) => (
+        <span
+          key={i}
+          className="f-display mx-8 shrink-0 text-4xl font-semibold text-[color:var(--muted)] opacity-60 transition-all duration-300 hover:text-[color:var(--text)] hover:opacity-100 sm:mx-12 sm:text-6xl"
+        >
+          {p}
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
+const Integrations = ({ isDark }) => (
+  <section className="relative px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
+    <div className="mx-auto max-w-[1280px]">
+      <SectionHead title="Connects to the tools you already use." desc="Plug NeuralAI into your stack with APIs, SDKs, and pre-built connectors." />
+
+      <motion.div
+        initial={{ opacity: 0, y: 32 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.8, ease: EASE }}
+        className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[color:var(--line)] bg-[color:var(--line)] md:grid-cols-3 lg:grid-cols-6"
+      >
+        {INTEGRATIONS.map((it) => (
+          <div key={it.name} className="group flex min-h-[10rem] flex-col justify-between bg-[color:var(--surface)] p-6 transition-colors hover:bg-[color:var(--surface-2)]">
+            <it.icon className="h-8 w-8 text-[color:var(--accent)] transition-transform duration-300 group-hover:-translate-y-1" strokeWidth={1.6} />
+            <div>
+              <p className="font-semibold">{it.name}</p>
+              <p className="mt-1 text-sm text-[color:var(--muted)]">{it.desc}</p>
             </div>
-          ))}
-        </div>
-
-        {/* Partner Logos */}
-        <div className={`${isDark ? 'bg-slate-900/30 border-slate-800' : 'bg-purple-50 border-purple-100'} border rounded-3xl p-12`}>
-          <p className={`text-center text-sm font-semibold mb-8 ${isDark ? 'text-slate-400' : 'text-slate-600'} uppercase tracking-wider`}>
-            Trusted by Leading Companies
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-8 items-center">
-            {partners.map((partner, index) => (
-              <div
-                key={index}
-                className={`${isDark ? 'bg-slate-800/50 hover:bg-slate-800' : 'bg-white hover:bg-purple-100'} rounded-xl p-4 text-center font-bold transition-all duration-300 hover:scale-110 cursor-pointer`}
-              >
-                {partner}
-              </div>
-            ))}
           </div>
+        ))}
+      </motion.div>
+
+      <div className="mt-24">
+        <p className="mb-10 text-lg text-[color:var(--muted)]">Trusted by teams at leading companies</p>
+        <div className="space-y-6">
+          <Row duration={45} />
+          <Row reverse duration={55} />
         </div>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default Integrations;

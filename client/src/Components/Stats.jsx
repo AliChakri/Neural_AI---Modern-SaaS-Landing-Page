@@ -1,38 +1,43 @@
-
 import React from 'react';
-import { Users, Globe, Award, TrendingUp } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Award, Globe, TrendingUp, Users } from 'lucide-react';
+import CountUp from './CountUp';
 
-const Stats = ({ isDark }) => {
-  const stats = [
-    { icon: Users, value: '50K+', label: 'Active Users' },
-    { icon: Globe, value: '120+', label: 'Countries' },
-    { icon: Award, value: '99.9%', label: 'Uptime' },
-    { icon: TrendingUp, value: '4.5x', label: 'ROI Average' },
-  ];
+const EASE = [0.2, 0.8, 0.2, 1];
 
-  return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className={`${isDark ? 'bg-gradient-to-br from-purple-900/30 to-pink-900/30 border-purple-500/30' : 'bg-gradient-to-br from-purple-100 to-pink-100 border-purple-200'} rounded-3xl p-12 border backdrop-blur-sm`}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center group">
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 mb-4 group-hover:scale-110 transition-transform`}>
-                  <stat.icon className="w-8 h-8 text-white" />
-                </div>
-                <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
-                  {stat.value}
-                </div>
-                <div className={`text-lg ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                  {stat.label}
-                </div>
-              </div>
-            ))}
+const STATS = [
+  { icon: Users, to: 50, suffix: 'K+', label: 'Active users' },
+  { icon: Globe, to: 120, suffix: '+', label: 'Countries' },
+  { icon: Award, to: 99.9, suffix: '%', decimals: 1, label: 'Uptime' },
+  { icon: TrendingUp, to: 4.5, suffix: 'x', decimals: 1, label: 'Average ROI' },
+];
+
+const Stats = ({ isDark }) => (
+  <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <motion.div
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.3 }}
+      variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+      className="mx-auto grid max-w-[1280px] grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[color:var(--line)] bg-[color:var(--line)] lg:grid-cols-4"
+    >
+      {STATS.map((s) => (
+        <motion.div
+          key={s.label}
+          variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}
+          className="flex min-h-[14rem] flex-col justify-between bg-[color:var(--surface)] p-6 sm:p-8"
+        >
+          <s.icon className="h-6 w-6 text-[color:var(--accent)]" strokeWidth={1.7} />
+          <div>
+            <div className="f-display font-semibold leading-none" style={{ fontSize: 'clamp(2.75rem, 5vw, 4.5rem)' }}>
+              <CountUp to={s.to} decimals={s.decimals} suffix={s.suffix} />
+            </div>
+            <div className="mt-3 text-[color:var(--muted)]">{s.label}</div>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-};
+        </motion.div>
+      ))}
+    </motion.div>
+  </section>
+);
 
 export default Stats;
